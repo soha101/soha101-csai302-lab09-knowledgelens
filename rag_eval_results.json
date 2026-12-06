@@ -1,0 +1,765 @@
+{
+  "method": "exact",
+  "five_questions": [
+    {
+      "id": "Q1",
+      "type": "direct factual",
+      "question": "What is sequential flooding and which buffer replacement policies suffer from it?",
+      "k": 3,
+      "chunking": "100/20",
+      "n_chunks": 181,
+      "expected_sources": [
+        "labs/lab02/README.md"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab02/README.md#0005",
+          "source": "labs/lab02/README.md",
+          "score": 0.3739,
+          "text": "- **80-20**: LRU-2 and 2Q win (e.g. 50% vs 39% at 128 frames) because they keep pages that were\n  requested more than once.\n- **hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only\n  once push the hot pages out. LRU-2 treats one-time pages as infinite distance, and 2Q keeps them\n  in the A1 queue, so the hot set survives. Once the buffer is large enough to hold hot set + scan\n  (128+ frames) all policies converge.\n- Clock \u2248 LRU everywhere: it is a cheaper approximation of LRU."
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab02/README.md#0004",
+          "source": "labs/lab02/README.md",
+          "score": 0.2243,
+          "text": "1000 pages, 20,000 requests, same trace for every policy.\n\n![hit ratio](buffer_hit_ratio.png)\n\n| hot+scan | LRU | Clock | LRU-2 | 2Q |\n|---|---|---|---|---|\n| 16 frames | 46.5% | 46.5% | 53.3% | 53.3% |\n| 32 frames | 53.5% | 53.5% | 66.6% | 66.6% |\n| 64 frames | 58.1% | 58.4% | 66.6% | 66.6% |\n\n- **uniform**: all policies are equal; hit ratio \u2248 buffer size / number of pages. No policy can\n  predict random requests.\n- **80-20**: LRU-2 and 2Q win (e.g. 50% vs 39% at 128 frames) because they keep pages that were\n  requested"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "labs/lab02/README.md#0000",
+          "source": "labs/lab02/README.md",
+          "score": 0.1321,
+          "text": "This lab does **not** use PostgreSQL. It builds a tiny storage engine in Python:\npages are 4 KB blocks inside plain files (`*.db`) that the scripts create and delete\nthemselves, filled with generated data (random page requests, 200,000 fake students).\n\n| File | What it is |\n|---|---|\n| `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes |\n| `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q |\n| `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss |\n| `row_store.py` | Row-oriented storage (NSM) |\n| `column_store.py` | Column-oriented storage (DSM)"
+        }
+      ],
+      "answer": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out. [1]",
+      "reason": "evidence rule satisfied",
+      "citations": [
+        "labs/lab02/README.md#0005"
+      ],
+      "support": [
+        {
+          "citation": 1,
+          "chunk_id": "labs/lab02/README.md#0005",
+          "sentence": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out.",
+          "sentence_score": 0.638
+        }
+      ],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.374"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "2 of 2 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": true,
+          "detail": "coverage = 1.00; missing terms: none"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": false,
+        "abstention_correct": true,
+        "expected_retrieved": [
+          "labs/lab02/README.md"
+        ],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [
+          "labs/lab02/README.md"
+        ],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true,
+        "sentences_copied_from_cited_chunk": true
+      }
+    },
+    {
+      "id": "Q2",
+      "type": "paraphrased",
+      "question": "How does a transaction system find out that two sessions are each blocked waiting for the other?",
+      "k": 3,
+      "chunking": "100/20",
+      "n_chunks": 181,
+      "expected_sources": [
+        "labs/lab07/README.md"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab07/README.md#0017",
+          "source": "labs/lab07/README.md",
+          "score": 0.2448,
+          "text": "In a wait-for graph, an edge `T1 -> T2` means T1 is waiting for a resource held by\nT2. A cycle means each transaction in that cycle is waiting on another transaction\nin the cycle. `deadlock_demo.py` uses depth-first search with three states for each\nnode: unseen, active on the current search path, and fully explored. Finding an edge\nback to an active node identifies a cycle. A cycle in this simplified graph is a\ndeadlock; cycle detection does not prevent or avoid one.\n\nThe optional PostgreSQL demo starts two independent sessions. Each locks one account\nrow, then both request the"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab07/README.md#0030",
+          "source": "labs/lab07/README.md",
+          "score": 0.121,
+          "text": "- How can PostgreSQL REPEATABLE READ keep a row version available to an older reader?\n- Which is preferable for a low-contention account update: an optimistic version\n  check or a pessimistic row lock? What changes if conflicts are frequent?\n- If a transaction's estimated or planned work changes after a commit, what must\n  remain true about the query's results and transactional guarantees?\n- What signal in PostgreSQL output would reveal that a stale application value or\n  blocked lock caused a problem?\n- Why does first-committer-wins prevent some lost updates but still allow write skew?"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "labs/lab05/README.md#0006",
+          "source": "labs/lab05/README.md",
+          "score": 0.1153,
+          "text": "roles here are an application-level teaching example: this demo has no login system\nor PostgreSQL roles. A real application must get the user's role from trusted\nauthentication and prevent untrusted code from bypassing `QueryService` through direct\naccess to the session.\n\nWhen `add_order()` is called, the service checks the role and rejects negative\namounts. It adds the order to the SQLAlchemy session and calls `flush()`; the caller\nstill controls whether the transaction is committed or rolled back. The tests use a\nrollback to show that an inserted order can be undone before commit."
+        }
+      ],
+      "answer": "A cycle means each transaction in that cycle is waiting on another transaction in the cycle. [1]",
+      "reason": "evidence rule satisfied",
+      "citations": [
+        "labs/lab07/README.md#0017"
+      ],
+      "support": [
+        {
+          "citation": 1,
+          "chunk_id": "labs/lab07/README.md#0017",
+          "sentence": "A cycle means each transaction in that cycle is waiting on another transaction in the cycle.",
+          "sentence_score": 0.543
+        }
+      ],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.245"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "1 of 1 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": true,
+          "detail": "coverage = 1.00; missing terms: none"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": false,
+        "abstention_correct": true,
+        "expected_retrieved": [
+          "labs/lab07/README.md"
+        ],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [
+          "labs/lab07/README.md"
+        ],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true,
+        "sentences_copied_from_cited_chunk": true
+      }
+    },
+    {
+      "id": "Q3",
+      "type": "two passages",
+      "question": "What happens to the LSM tree memtable after a crash, and how does ARIES in Lab 8 avoid losing committed updates?",
+      "k": 3,
+      "chunking": "100/20",
+      "n_chunks": 181,
+      "expected_sources": [
+        "labs/lab04/README.md",
+        "labs/lab08/README.md"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab04/README.md#0008",
+          "source": "labs/lab04/README.md",
+          "score": 0.2618,
+          "text": "A B+ tree updates pages in place, so on disk every insert is a random page write. An LSM tree\nnever updates in place; it only appends new sorted files and cleans up later.\n\n- **Memtable.** Writes go to an in-memory dictionary. Nothing touches the disk.\n- **Flush \u2192 SSTable.** When the memtable reaches `memtable_limit` entries (4096), it is sorted\n  and written to disk in one sequential pass as an immutable *SSTable* (sorted string table).\n- **Delete = tombstone.** Files are immutable, so a delete writes a special marker that hides\n  older versions of the key.\n- **Read path.** Check"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab04/README.md#0027",
+          "source": "labs/lab04/README.md",
+          "score": 0.2022,
+          "text": "- The B+ tree is in memory only (no pages on disk) and `delete` does not merge nodes.\n- The LSM tree has no write-ahead log, so the memtable is lost on a crash; it does not reload\n  existing SSTables on start; one lock protects the whole tree; compaction runs in the\n  foreground inside `put`.\n- The R-tree is not thread-safe, has no delete, and uses flat Euclidean distance instead of\n  real distance on the Earth's surface."
+        },
+        {
+          "rank": 3,
+          "chunk_id": "labs/lab08/README.md#0000",
+          "source": "labs/lab08/README.md",
+          "score": 0.1606,
+          "text": "Week 8 covers crash recovery. Students trace a small ARIES implementation with\nwrite-ahead logging (WAL), audit logging, fuzzy checkpoints, and the analysis,\nredo, and undo restart phases. They crash it on purpose in several ways, measure\nhow checkpoint frequency changes restart work, and compare the model with\nPostgreSQL's real WAL and checkpointer. The lab ends with a disaster recovery plan\nfor a distributed database, because a single-node restart algorithm does not\nprotect against losing a disk, a node, or a whole site."
+        }
+      ],
+      "answer": "The LSM tree has no write-ahead log, so the memtable is lost on a crash; it does not reload existing SSTables on start; one lock protects the whole tree; compaction runs in the foreground inside `put`. [2] The lab ends with a disaster recovery plan for a distributed database, because a single-node restart algorithm does not protect against losing a disk, a node, or a whole site. [3]",
+      "reason": "evidence rule satisfied",
+      "citations": [
+        "labs/lab04/README.md#0027",
+        "labs/lab08/README.md#0000"
+      ],
+      "support": [
+        {
+          "citation": 2,
+          "chunk_id": "labs/lab04/README.md#0027",
+          "sentence": "The LSM tree has no write-ahead log, so the memtable is lost on a crash; it does not reload existing SSTables on start; one lock protects the whole tree; compaction runs in the foreground inside `put`.",
+          "sentence_score": 0.484
+        },
+        {
+          "citation": 3,
+          "chunk_id": "labs/lab08/README.md#0000",
+          "sentence": "The lab ends with a disaster recovery plan for a distributed database, because a single-node restart algorithm does not protect against losing a disk, a node, or a whole site.",
+          "sentence_score": 0.325
+        }
+      ],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.262"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "2 of 2 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": true,
+          "detail": "coverage = 0.73; missing terms: ['avoid', 'committed', 'happen']"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": false,
+        "abstention_correct": true,
+        "expected_retrieved": [
+          "labs/lab04/README.md",
+          "labs/lab08/README.md"
+        ],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [
+          "labs/lab04/README.md",
+          "labs/lab08/README.md"
+        ],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true,
+        "sentences_copied_from_cited_chunk": true
+      }
+    },
+    {
+      "id": "Q4",
+      "type": "unrelated",
+      "question": "What is the boiling point of water at sea level?",
+      "k": 3,
+      "chunking": "100/20",
+      "n_chunks": 181,
+      "expected_sources": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab04/README.md#0018",
+          "source": "labs/lab04/README.md",
+          "score": 0.1779,
+          "text": "100,000 keys loaded, then 100,000 operations (same trace for both). Operations per second:\n\n| Workload | B+ tree | LSM tree | LSM state at the end |\n|---|---|---|---|\n| insert-heavy (90% insert) | 115,336 | 41,204 | 7 tables / 3 levels, write amp 2.6\u00d7 |\n| balanced (50% insert) | 120,546 | 31,402 | 3 tables / 3 levels, write amp 2.8\u00d7 |\n| read-heavy (10% insert) | 132,693 | 29,242 | 5 tables / 3 levels, write amp 2.5\u00d7 |\n\n- **Trends match the theory.** The B+ tree gets faster as the share of reads grows (a"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab04/README.md#0025",
+          "source": "labs/lab04/README.md",
+          "score": 0.1678,
+          "text": "- A window query visits about 10\u201314 nodes of a height-4 tree instead of comparing against all\n  20,000+ points, so the R-tree is **53\u00d7 faster** on the read-heavy workload.\n- Inserts are where the R-tree pays: appending to a list is free, while an R-tree insert has to\n  choose a subtree at every level and sometimes split. With 90% inserts the R-tree is only 2.6\u00d7\n  ahead, and with 100% inserts the list would win.\n- Same lesson as the other two structures: an index makes reads faster by doing extra work on\n  every write."
+        },
+        {
+          "rank": 3,
+          "chunk_id": "labs/lab04/README.md#0010",
+          "source": "labs/lab04/README.md",
+          "score": 0.1605,
+          "text": "so a\n    lookup reads one small block instead of the whole file.\n- **Compaction (size-tiered).** Without cleanup the number of files \u2014 and so the read cost \u2014\n  grows forever. When a level collects `fanout` (4) tables, they are merged with a k-way merge\n  into one bigger table in the next level. For duplicate keys only the newest version is kept.\n  Tombstones are dropped only when merging into the bottom level, because higher up an older\n  file might still contain the key.\n\n**The trade-off.** Writes are cheap and sequential, but each record is rewritten several times\nby compaction (*write amplification*),"
+        }
+      ],
+      "answer": "Insufficient evidence: the course guides do not contain enough support to answer this question.",
+      "reason": "failed: question-term coverage >= 0.5",
+      "citations": [],
+      "support": [],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.178"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "1 of 1 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": false,
+          "detail": "coverage = 0.40; missing terms: ['boiling', 'sea', 'water']"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": true,
+        "abstention_correct": true,
+        "expected_retrieved": [],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true
+      }
+    },
+    {
+      "id": "Q5",
+      "type": "misleading (unsupported premise)",
+      "question": "Why does Lab 4 say the B+ tree writes its pages to disk with a write-ahead log?",
+      "k": 3,
+      "chunking": "100/20",
+      "n_chunks": 181,
+      "expected_sources": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab04/README.md#0027",
+          "source": "labs/lab04/README.md",
+          "score": 0.2884,
+          "text": "- The B+ tree is in memory only (no pages on disk) and `delete` does not merge nodes.\n- The LSM tree has no write-ahead log, so the memtable is lost on a crash; it does not reload\n  existing SSTables on start; one lock protects the whole tree; compaction runs in the\n  foreground inside `put`.\n- The R-tree is not thread-safe, has no delete, and uses flat Euclidean distance instead of\n  real distance on the Earth's surface."
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab08/README.md#0008",
+          "source": "labs/lab08/README.md",
+          "score": 0.2749,
+          "text": "the last change applied to it, so the buffer manager\n   checks `flushedLSN >= pageLSN` before writing. See `MiniARIES.flush_page()`.\n2. **Log before commit (redo rule).** A transaction is committed when its COMMIT\n   record is on stable storage. `MiniARIES.commit()` forces the log through the\n   COMMIT record; it does not write any data page.\n\nOnly a log *flush* costs a disk write. Appending to the in-memory log tail is\ncheap, and one flush makes every earlier record durable, which is why a busy\nsystem can group many commits into one flush (group commit)."
+        },
+        {
+          "rank": 3,
+          "chunk_id": "labs/lab04/README.md#0020",
+          "source": "labs/lab04/README.md",
+          "score": 0.2726,
+          "text": "to disk, while the LSM tree really\n  writes and merges files. The advantage of an LSM tree is in disk I/O, which the B+ tree here\n  does not pay at all.\n- **What the I/O would look like.** The LSM tree wrote about **63 bytes per insert**, all\n  sequential (a ~24-byte record, rewritten 2.6 times by compaction). An on-disk B+ tree has to\n  rewrite the whole leaf page for every insert: one **random 4 KB page write**, about 65\u00d7 more\n  bytes, unless a buffer pool batches them. That is the reason write-heavy systems (RocksDB,\n  Cassandra) use LSM trees, and it"
+        }
+      ],
+      "answer": "Only a log *flush* costs a disk write. [2]",
+      "reason": "evidence rule satisfied",
+      "citations": [
+        "labs/lab08/README.md#0008"
+      ],
+      "support": [
+        {
+          "citation": 2,
+          "chunk_id": "labs/lab08/README.md#0008",
+          "sentence": "Only a log *flush* costs a disk write.",
+          "sentence_score": 0.615
+        }
+      ],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.288"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "1 of 1 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": true,
+          "detail": "coverage = 0.88; missing terms: ['say']"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": false,
+        "abstention_correct": false,
+        "expected_retrieved": [],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true,
+        "sentences_copied_from_cited_chunk": true
+      }
+    }
+  ],
+  "comparison": [
+    {
+      "id": "Q1",
+      "type": "direct factual",
+      "question": "What is sequential flooding and which buffer replacement policies suffer from it?",
+      "k": 2,
+      "chunking": "100/20",
+      "n_chunks": 181,
+      "expected_sources": [
+        "labs/lab02/README.md"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab02/README.md#0005",
+          "source": "labs/lab02/README.md",
+          "score": 0.3739,
+          "text": "- **80-20**: LRU-2 and 2Q win (e.g. 50% vs 39% at 128 frames) because they keep pages that were\n  requested more than once.\n- **hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only\n  once push the hot pages out. LRU-2 treats one-time pages as infinite distance, and 2Q keeps them\n  in the A1 queue, so the hot set survives. Once the buffer is large enough to hold hot set + scan\n  (128+ frames) all policies converge.\n- Clock \u2248 LRU everywhere: it is a cheaper approximation of LRU."
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab02/README.md#0004",
+          "source": "labs/lab02/README.md",
+          "score": 0.2243,
+          "text": "1000 pages, 20,000 requests, same trace for every policy.\n\n![hit ratio](buffer_hit_ratio.png)\n\n| hot+scan | LRU | Clock | LRU-2 | 2Q |\n|---|---|---|---|---|\n| 16 frames | 46.5% | 46.5% | 53.3% | 53.3% |\n| 32 frames | 53.5% | 53.5% | 66.6% | 66.6% |\n| 64 frames | 58.1% | 58.4% | 66.6% | 66.6% |\n\n- **uniform**: all policies are equal; hit ratio \u2248 buffer size / number of pages. No policy can\n  predict random requests.\n- **80-20**: LRU-2 and 2Q win (e.g. 50% vs 39% at 128 frames) because they keep pages that were\n  requested"
+        }
+      ],
+      "answer": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out. [1]",
+      "reason": "evidence rule satisfied",
+      "citations": [
+        "labs/lab02/README.md#0005"
+      ],
+      "support": [
+        {
+          "citation": 1,
+          "chunk_id": "labs/lab02/README.md#0005",
+          "sentence": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out.",
+          "sentence_score": 0.638
+        }
+      ],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.374"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "2 of 2 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": true,
+          "detail": "coverage = 1.00; missing terms: none"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": false,
+        "abstention_correct": true,
+        "expected_retrieved": [
+          "labs/lab02/README.md"
+        ],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [
+          "labs/lab02/README.md"
+        ],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true,
+        "sentences_copied_from_cited_chunk": true
+      }
+    },
+    {
+      "id": "Q1",
+      "type": "direct factual",
+      "question": "What is sequential flooding and which buffer replacement policies suffer from it?",
+      "k": 5,
+      "chunking": "100/20",
+      "n_chunks": 181,
+      "expected_sources": [
+        "labs/lab02/README.md"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab02/README.md#0005",
+          "source": "labs/lab02/README.md",
+          "score": 0.3739,
+          "text": "- **80-20**: LRU-2 and 2Q win (e.g. 50% vs 39% at 128 frames) because they keep pages that were\n  requested more than once.\n- **hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only\n  once push the hot pages out. LRU-2 treats one-time pages as infinite distance, and 2Q keeps them\n  in the A1 queue, so the hot set survives. Once the buffer is large enough to hold hot set + scan\n  (128+ frames) all policies converge.\n- Clock \u2248 LRU everywhere: it is a cheaper approximation of LRU."
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab02/README.md#0004",
+          "source": "labs/lab02/README.md",
+          "score": 0.2243,
+          "text": "1000 pages, 20,000 requests, same trace for every policy.\n\n![hit ratio](buffer_hit_ratio.png)\n\n| hot+scan | LRU | Clock | LRU-2 | 2Q |\n|---|---|---|---|---|\n| 16 frames | 46.5% | 46.5% | 53.3% | 53.3% |\n| 32 frames | 53.5% | 53.5% | 66.6% | 66.6% |\n| 64 frames | 58.1% | 58.4% | 66.6% | 66.6% |\n\n- **uniform**: all policies are equal; hit ratio \u2248 buffer size / number of pages. No policy can\n  predict random requests.\n- **80-20**: LRU-2 and 2Q win (e.g. 50% vs 39% at 128 frames) because they keep pages that were\n  requested"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "labs/lab02/README.md#0000",
+          "source": "labs/lab02/README.md",
+          "score": 0.1321,
+          "text": "This lab does **not** use PostgreSQL. It builds a tiny storage engine in Python:\npages are 4 KB blocks inside plain files (`*.db`) that the scripts create and delete\nthemselves, filled with generated data (random page requests, 200,000 fake students).\n\n| File | What it is |\n|---|---|\n| `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes |\n| `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q |\n| `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss |\n| `row_store.py` | Row-oriented storage (NSM) |\n| `column_store.py` | Column-oriented storage (DSM)"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "labs/lab02/README.md#0001",
+          "source": "labs/lab02/README.md",
+          "score": 0.0983,
+          "text": "table, pin count, dirty flag, hit/miss |\n| `row_store.py` | Row-oriented storage (NSM) |\n| `column_store.py` | Column-oriented storage (DSM) + `convert_row_to_column` |\n| `crypto_disk.py` | Disk manager that encrypts each page with AES-256-GCM |\n| `test_buffer.py` | Sanity checks for the buffer pool and every replacer |\n| `bench_buffer.py` | Hit ratio per policy \u00d7 buffer size \u00d7 workload |\n| `bench_storage.py` | Row vs column: `AVG(gpa)` and point lookups |\n| `bench_encryption.py` | Plain vs encrypted storage per buffer size |"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "labs/lab02/README.md#0010",
+          "source": "labs/lab02/README.md",
+          "score": 0.0858,
+          "text": "After the lab, complete the easy-to-intermediate task in [`practice/`](practice/README.md):\ncompare the existing LRU and Clock policies, save and reload a dirty page, and write\naverage-GPA queries for both storage layouts. Guided starter code and\npublic checks are included."
+        }
+      ],
+      "answer": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out. [1]",
+      "reason": "evidence rule satisfied",
+      "citations": [
+        "labs/lab02/README.md#0005"
+      ],
+      "support": [
+        {
+          "citation": 1,
+          "chunk_id": "labs/lab02/README.md#0005",
+          "sentence": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out.",
+          "sentence_score": 0.638
+        }
+      ],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.374"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "2 of 2 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": true,
+          "detail": "coverage = 1.00; missing terms: none"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": false,
+        "abstention_correct": true,
+        "expected_retrieved": [
+          "labs/lab02/README.md"
+        ],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [
+          "labs/lab02/README.md"
+        ],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true,
+        "sentences_copied_from_cited_chunk": true
+      }
+    },
+    {
+      "id": "Q1",
+      "type": "direct factual",
+      "question": "What is sequential flooding and which buffer replacement policies suffer from it?",
+      "k": 2,
+      "chunking": "200/40",
+      "n_chunks": 113,
+      "expected_sources": [
+        "labs/lab02/README.md"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab02/README.md#0003",
+          "source": "labs/lab02/README.md",
+          "score": 0.3381,
+          "text": "1000 pages, 20,000 requests, same trace for every policy.\n\n![hit ratio](buffer_hit_ratio.png)\n\n| hot+scan | LRU | Clock | LRU-2 | 2Q |\n|---|---|---|---|---|\n| 16 frames | 46.5% | 46.5% | 53.3% | 53.3% |\n| 32 frames | 53.5% | 53.5% | 66.6% | 66.6% |\n| 64 frames | 58.1% | 58.4% | 66.6% | 66.6% |\n\n- **uniform**: all policies are equal; hit ratio \u2248 buffer size / number of pages. No policy can\n  predict random requests.\n- **80-20**: LRU-2 and 2Q win (e.g. 50% vs 39% at 128 frames) because they keep pages that were\n  requested more than once.\n- **hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only\n  once push the hot pages out. LRU-2 treats one-time pages as infinite distance, and 2Q keeps them\n  in the A1 queue, so the hot set survives. Once the buffer is large enough to hold hot set + scan\n  (128+ frames) all policies converge.\n- Clock \u2248 LRU everywhere: it is a cheaper approximation of LRU."
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab02/README.md#0000",
+          "source": "labs/lab02/README.md",
+          "score": 0.1479,
+          "text": "This lab does **not** use PostgreSQL. It builds a tiny storage engine in Python:\npages are 4 KB blocks inside plain files (`*.db`) that the scripts create and delete\nthemselves, filled with generated data (random page requests, 200,000 fake students).\n\n| File | What it is |\n|---|---|\n| `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes |\n| `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q |\n| `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss |\n| `row_store.py` | Row-oriented storage (NSM) |\n| `column_store.py` | Column-oriented storage (DSM) + `convert_row_to_column` |\n| `crypto_disk.py` | Disk manager that encrypts each page with AES-256-GCM |\n| `test_buffer.py` | Sanity checks for the buffer pool and every replacer |\n| `bench_buffer.py` | Hit ratio per policy \u00d7 buffer size \u00d7 workload |\n| `bench_storage.py` | Row vs column: `AVG(gpa)` and point lookups |\n| `bench_encryption.py` | Plain vs encrypted storage per buffer size |"
+        }
+      ],
+      "answer": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out. [1]",
+      "reason": "evidence rule satisfied",
+      "citations": [
+        "labs/lab02/README.md#0003"
+      ],
+      "support": [
+        {
+          "citation": 1,
+          "chunk_id": "labs/lab02/README.md#0003",
+          "sentence": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out.",
+          "sentence_score": 0.611
+        }
+      ],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.338"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "2 of 2 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": true,
+          "detail": "coverage = 1.00; missing terms: none"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": false,
+        "abstention_correct": true,
+        "expected_retrieved": [
+          "labs/lab02/README.md"
+        ],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [
+          "labs/lab02/README.md"
+        ],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true,
+        "sentences_copied_from_cited_chunk": true
+      }
+    },
+    {
+      "id": "Q1",
+      "type": "direct factual",
+      "question": "What is sequential flooding and which buffer replacement policies suffer from it?",
+      "k": 5,
+      "chunking": "200/40",
+      "n_chunks": 113,
+      "expected_sources": [
+        "labs/lab02/README.md"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "labs/lab02/README.md#0003",
+          "source": "labs/lab02/README.md",
+          "score": 0.3381,
+          "text": "1000 pages, 20,000 requests, same trace for every policy.\n\n![hit ratio](buffer_hit_ratio.png)\n\n| hot+scan | LRU | Clock | LRU-2 | 2Q |\n|---|---|---|---|---|\n| 16 frames | 46.5% | 46.5% | 53.3% | 53.3% |\n| 32 frames | 53.5% | 53.5% | 66.6% | 66.6% |\n| 64 frames | 58.1% | 58.4% | 66.6% | 66.6% |\n\n- **uniform**: all policies are equal; hit ratio \u2248 buffer size / number of pages. No policy can\n  predict random requests.\n- **80-20**: LRU-2 and 2Q win (e.g. 50% vs 39% at 128 frames) because they keep pages that were\n  requested more than once.\n- **hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only\n  once push the hot pages out. LRU-2 treats one-time pages as infinite distance, and 2Q keeps them\n  in the A1 queue, so the hot set survives. Once the buffer is large enough to hold hot set + scan\n  (128+ frames) all policies converge.\n- Clock \u2248 LRU everywhere: it is a cheaper approximation of LRU."
+        },
+        {
+          "rank": 2,
+          "chunk_id": "labs/lab02/README.md#0000",
+          "source": "labs/lab02/README.md",
+          "score": 0.1479,
+          "text": "This lab does **not** use PostgreSQL. It builds a tiny storage engine in Python:\npages are 4 KB blocks inside plain files (`*.db`) that the scripts create and delete\nthemselves, filled with generated data (random page requests, 200,000 fake students).\n\n| File | What it is |\n|---|---|\n| `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes |\n| `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q |\n| `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss |\n| `row_store.py` | Row-oriented storage (NSM) |\n| `column_store.py` | Column-oriented storage (DSM) + `convert_row_to_column` |\n| `crypto_disk.py` | Disk manager that encrypts each page with AES-256-GCM |\n| `test_buffer.py` | Sanity checks for the buffer pool and every replacer |\n| `bench_buffer.py` | Hit ratio per policy \u00d7 buffer size \u00d7 workload |\n| `bench_storage.py` | Row vs column: `AVG(gpa)` and point lookups |\n| `bench_encryption.py` | Plain vs encrypted storage per buffer size |"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "labs/lab02/README.md#0006",
+          "source": "labs/lab02/README.md",
+          "score": 0.0902,
+          "text": "After the lab, complete the easy-to-intermediate task in [`practice/`](practice/README.md):\ncompare the existing LRU and Clock policies, save and reload a dirty page, and write\naverage-GPA queries for both storage layouts. Guided starter code and\npublic checks are included."
+        },
+        {
+          "rank": 4,
+          "chunk_id": "labs/lab06/README.md#0014",
+          "source": "labs/lab06/README.md",
+          "score": 0.0566,
+          "text": "The Python benchmark has reproducible outputs because its input statistics and cost\ncoefficients are fixed. PostgreSQL observations are machine- and version-dependent.\nTypical possibilities (illustrative only) are that a rare `cancelled` value uses the\nnew status index after `ANALYZE`, while common `paid` rows still use a sequential scan;\nthe customer predicate may use an index or bitmap path. Use your own plan and buffer\ncounts as the result. `EXPLAIN` cost values are planner units; actual time is reported\nseparately in milliseconds."
+        },
+        {
+          "rank": 5,
+          "chunk_id": "labs/lab08/README.md#0001",
+          "source": "labs/lab08/README.md",
+          "score": 0.0565,
+          "text": "By the end of the lab, students should be able to:\n\n- Explain the steal / no-force buffer policy and why it needs both undo and redo.\n- State the two WAL rules and show what goes wrong when the first one is broken.\n- Read a log and identify each record's LSN, `prevLSN`, page, before and after\n  values, and, for a CLR, its `undoNextLSN`.\n- Run analysis, redo, and undo by hand: rebuild the transaction table (ATT) and\n  dirty page table (DPT), choose the redo start point, apply the three redo skip\n  tests, and undo losers in reverse LSN order.\n- Explain why CLRs make recovery safe to repeat after a crash during rollback or\n  during recovery itself.\n- Describe what a fuzzy checkpoint records, what it does not do, and how checkpoint\n  frequency trades normal-operation cost against restart time and log size.\n- Integrate an audit trail with the WAL, keep it tamper-evident, and reconcile it\n  after a crash.\n- Write a disaster recovery plan with RPO and RTO targets for a replicated,\n  multi-site database."
+        }
+      ],
+      "answer": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out. [1]",
+      "reason": "evidence rule satisfied",
+      "citations": [
+        "labs/lab02/README.md#0003"
+      ],
+      "support": [
+        {
+          "citation": 1,
+          "chunk_id": "labs/lab02/README.md#0003",
+          "sentence": "**hot+scan**: LRU and Clock suffer from *sequential flooding* \u2014 scan pages that are read only once push the hot pages out.",
+          "sentence_score": 0.611
+        }
+      ],
+      "evidence_checks": [
+        {
+          "check": "usable query embedding",
+          "passed": true,
+          "detail": "non-zero vector"
+        },
+        {
+          "check": "top score >= 0.12",
+          "passed": true,
+          "detail": "top cosine = 0.338"
+        },
+        {
+          "check": "support for every question part (>= 1 shared terms, cosine >= 0.12)",
+          "passed": true,
+          "detail": "2 of 2 question part(s) supported"
+        },
+        {
+          "check": "question-term coverage >= 0.5",
+          "passed": true,
+          "detail": "coverage = 1.00; missing terms: none"
+        }
+      ],
+      "automatic_checks": {
+        "abstained": false,
+        "abstention_correct": true,
+        "expected_retrieved": [
+          "labs/lab02/README.md"
+        ],
+        "expected_missing_from_retrieval": [],
+        "expected_cited": [
+          "labs/lab02/README.md"
+        ],
+        "all_expected_sources_retrieved": true,
+        "all_expected_sources_cited": true,
+        "citations_valid": true,
+        "sentences_copied_from_cited_chunk": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {"id": "Q1", "type": "direct factual",
+   "question": "What is sequential flooding and which buffer replacement policies suffer from it?",
+   "expected_sources": ["labs/lab02/README.md"],
+   "expected_answer_note": "Scan pages read only once push hot pages out of the buffer; LRU and Clock suffer from it (LRU-2 and 2Q resist it)."},
+  {"id": "Q2", "type": "paraphrased",
+   "question": "How does a transaction system find out that two sessions are each blocked waiting for the other?",
+   "expected_sources": ["labs/lab07/README.md"],
+   "expected_answer_note": "A cycle in the wait-for graph (found by depth-first search) means deadlock; PostgreSQL detects it and aborts one victim."},
+  {"id": "Q3", "type": "two passages",
+   "question": "What happens to the LSM tree memtable after a crash, and how does ARIES in Lab 8 avoid losing committed updates?",
+   "expected_sources": ["labs/lab04/README.md", "labs/lab08/README.md"],
+   "expected_answer_note": "Lab 4: the LSM tree has no write-ahead log so the memtable is lost. Lab 8: write-ahead logging plus redo of the log restores committed changes."},
+  {"id": "Q4", "type": "unrelated",
+   "question": "What is the boiling point of water at sea level?",
+   "expected_sources": [],
+   "expected_answer_note": "Unsupported: should return insufficient evidence."},
+  {"id": "Q5", "type": "misleading (unsupported premise)",
+   "question": "Why does Lab 4 say the B+ tree writes its pages to disk with a write-ahead log?",
+   "expected_sources": [],
+   "expected_answer_note": "Unsupported premise: Lab 4's B+ tree is in memory only and has no write-ahead log, so the correct response is insufficient evidence (or a correction)."}
+]
